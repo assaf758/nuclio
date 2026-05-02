@@ -557,15 +557,27 @@ func (fo *functionOperator) populateFunctionInvocationStatus(function *nuclioio.
 
 	functionStatus.ExternalInvocationURLs = []string{}
 
-	// add external invocation url in form of "external-ip:nodeport"
+	// add external invocation url in form of "http://external-ip:nodeport".
+	// NodePort is plain HTTP (no TLS termination at the service layer), so
+	// emit the scheme explicitly so consumers don't have to guess.
 	if service.Spec.Type == v1.ServiceTypeNodePort {
 		for _, externalIPAddress := range fo.controller.GetExternalIPAddresses() {
-			functionStatus.ExternalInvocationURLs = []string{fmt.Sprintf("%s:%d", externalIPAddress, httpPort)}
+			functionStatus.ExternalInvocationURLs = []string{
+				fmt.Sprintf("http://%s:%d", externalIPAddress, httpPort),
+			}
 		}
 	}
 
 	// add ingresses to external invocation urls
 	if ingress != nil {
+		// build the set of hosts covered by a TLS entry so we can pick the
+		// right scheme per rule
+		tlsHosts := map[string]struct{}{}
+		for _, tls := range ingress.Spec.TLS {
+			for _, h := range tls.Hosts {
+				tlsHosts[h] = struct{}{}
+			}
+		}
 		for _, rule := range ingress.Spec.Rules {
 			host := rule.Host
 			path := "/"
@@ -574,8 +586,12 @@ func (fo *functionOperator) populateFunctionInvocationStatus(function *nuclioio.
 					path = rule.HTTP.Paths[0].Path
 				}
 			}
+			scheme := "http"
+			if _, ok := tlsHosts[host]; ok {
+				scheme = "https"
+			}
 			functionStatus.ExternalInvocationURLs = append(functionStatus.ExternalInvocationURLs,
-				fmt.Sprintf("%s%s", host, path))
+				fmt.Sprintf("%s://%s%s", scheme, host, path))
 		}
 	}
 	return nil

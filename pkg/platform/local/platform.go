@@ -1463,6 +1463,8 @@ func (p *Platform) populateFunctionInvocationStatus(functionInvocation *function
 
 	functionInvocation.InternalInvocationURLs = addressesWithFunctionPort
 	functionInvocation.ExternalInvocationURLs = []string{}
+	// local (Docker) platform exposes functions on a host port without TLS,
+	// so emit the scheme explicitly.
 	for _, externalIPAddress := range externalIPAddresses {
 		switch externalIPAddress {
 
@@ -1471,7 +1473,7 @@ func (p *Platform) populateFunctionInvocationStatus(functionInvocation *function
 			continue
 		default:
 			functionInvocation.ExternalInvocationURLs = append(functionInvocation.ExternalInvocationURLs,
-				fmt.Sprintf("%s:%d", externalIPAddress, createFunctionResults.Port))
+				fmt.Sprintf("http://%s:%d", externalIPAddress, createFunctionResults.Port))
 		}
 	}
 
@@ -1479,7 +1481,7 @@ func (p *Platform) populateFunctionInvocationStatus(functionInvocation *function
 	if createFunctionResults.Port != 0 && len(functionInvocation.ExternalInvocationURLs) == 0 {
 		functionInvocation.ExternalInvocationURLs = append(
 			functionInvocation.ExternalInvocationURLs,
-			fmt.Sprintf("0.0.0.0:%d", createFunctionResults.Port),
+			fmt.Sprintf("http://0.0.0.0:%d", createFunctionResults.Port),
 		)
 	}
 

@@ -226,7 +226,7 @@ The `status` section contains the requirements and attributes and has the follow
 | httpPort               | int      | The http port used to invoke the function                                                         |
 | containerImage         | string   | The name of the built function container image, including the registry.                           |
 | internalInvocationUrls | []string | A list of internal URLs to invoke the function                                                    |
-| externalInvocationUrls | []string | A list of external URLs to invoke the function, including ingresses and external-ip:function-port |
+| externalInvocationUrls | []string | A list of external URLs to invoke the function, including ingresses and external-ip:function-port. Each entry includes an explicit `http://` or `https://` scheme. |
 
 ### Function state (`state`)
 
@@ -256,7 +256,7 @@ status:
     - some-api-gateway
   containerImage: localhost:5000/nuclio-my-function-image-processor:latest
   externalInvocationUrls:
-    - ing-nuclio.my-nuclio-domain.com/function-name
+    - https://ing-nuclio.my-nuclio-domain.com/function-name
   internalInvocationUrls:
     - nuclio-function-name.nuclio.svc.cluster.local:8080
 ```

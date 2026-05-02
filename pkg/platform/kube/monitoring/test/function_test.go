@@ -163,7 +163,7 @@ def handler(context, event):
 				suite.Require().Equal("nuclio-function-recover-after-deploy-fail.default.svc.cluster.local:8080",
 					function.GetStatus().InternalInvocationURLs[0])
 				suite.Require().Equal(
-					fmt.Sprintf(":%d", function.GetStatus().HTTPPort),
+					fmt.Sprintf("http://:%d", function.GetStatus().HTTPPort),
 					function.GetStatus().ExternalInvocationURLs[0])
 			}
 

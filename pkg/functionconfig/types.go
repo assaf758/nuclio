@@ -1059,8 +1059,10 @@ type Status struct {
 	//		Docker 		-	[ function-container-name:8080 ]
 	InternalInvocationURLs []string `json:"internalInvocationUrls,omitempty"`
 
-	// list of external urls, containing ingresses and external-ip:function-port
-	// e.g.: [ my-function.some-domain.com/pathA, other-ingress.some-domain.co, 1.2.3.4:3000 ]
+	// list of external urls, containing ingresses and external-ip:function-port.
+	// each entry includes an explicit scheme so consumers don't have to guess
+	// (NodePort/Local are http; ingress is http or https depending on its TLS config).
+	// e.g.: [ https://my-function.some-domain.com/pathA, http://other-ingress.some-domain.co, http://1.2.3.4:3000 ]
 	ExternalInvocationURLs []string `json:"externalInvocationUrls,omitempty"`
 
 	// node selector from function config enriched with project's and platform node selectors
